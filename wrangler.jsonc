@@ -3,5 +3,14 @@
   "name": "taskflow-api",
   "main": "src/index.js",
   "compatibility_date": "2026-12-17",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "taskflow-db",
+      // Локально достатньо будь-якого UUID. Для хмари замініть значенням з
+      // npx wrangler d1 create taskflow-db
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
 }

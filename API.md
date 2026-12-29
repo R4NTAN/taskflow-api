@@ -1,47 +1,18 @@
-# TaskFlow API (практична робота 2/12)
+# TaskFlow API з Cloudflare D1 (практична робота 2/13)
 
-Базова адреса під час розробки: `http://localhost:8787`. Усі відповіді — JSON у UTF-8,
-`Cache-Control: no-store`. Дані демонстраційні, запис до бази не виконується.
+Базова адреса: `http://localhost:8787/api`. Успішна відповідь — `{"data": ...}`, помилка — `{"error": "..."}`.
 
-| Метод | URL | Параметри | Успіх | Помилки |
-| --- | --- | --- | --- | --- |
-| GET | `/api/health` | – | 200 | 405 |
-| GET | `/api/stats` | – | 200 | 405 |
-| GET | `/api/tasks` | `status`, `priority`, `q`, `limit` (1–100), `offset` (від 0) | 200 | 405, 422 |
-| GET | `/api/tasks/{id}` | `id` – ціле число | 200 | 404, 405 |
-| POST | `/api/tasks/validate` | JSON: `title`, `description`, `status`, `priority` | 200 | 400, 405, 422 |
-| OPTIONS | `/api/...` | заголовок `Origin` | 204 | 403 |
+| Метод | Маршрут | Результат |
+| --- | --- | --- |
+| GET | `/health` | стан підключення до D1 |
+| GET | `/statistics` | кількість завдань за статусами |
+| GET | `/projects`, `/tasks` | список; `limit` (1–100), `offset`; для завдань ще `status`, `q` |
+| GET | `/projects/:id`, `/tasks/:id` | один запис або 404 |
+| POST | `/projects`, `/tasks` | 201, новий запис (UUID створює сервер) |
+| PUT | `/projects/:id`, `/tasks/:id` | 200, повна заміна редагованих полів |
+| DELETE | `/projects/:id`, `/tasks/:id` | 204 без тіла |
 
-Статуси: `todo`, `progress`, `done`. Пріоритети: `low`, `medium`, `high`.
+Поля завдання: `title` (1–150), `description` (до 2000), `status` (`todo`, `in_progress`, `done`),
+`priority` (`low`, `medium`, `high`), `projectId` (UUID або `null`), `dueDate` (`РРРР-ММ-ДД` або `null`).
 
-## Приклади
-
-`GET /api/tasks?limit=1&offset=1`
-
-```json
-{"data":[{"id":2,"title":"Реалізувати Kanban-дошку","description":"Налаштувати колонки за статусами","status":"progress","priority":"high"}],"total":3,"limit":1,"offset":1}
-```
-
-`GET /api/stats`
-
-```json
-{"total":3,"byStatus":{"todo":1,"progress":1,"done":1}}
-```
-
-`POST /api/tasks/validate`, запит:
-
-```json
-{"title":"Підготувати практичну роботу","status":"todo","priority":"high"}
-```
-
-Відповідь 200:
-
-```json
-{"valid":true,"normalized":{"title":"Підготувати практичну роботу","description":"","status":"todo","priority":"high"},"message":"Дані перевірено. Збереження до D1 буде в роботі № 10."}
-```
-
-Відповідь 422 для `{"title":" ","priority":"urgent"}`:
-
-```json
-{"error":"Validation Error","fields":{"title":"Назва повинна містити від 1 до 120 символів.","priority":"Недопустимий пріоритет завдання."}}
-```
+API не має авторизації: до роботи 2/14 запускати лише локально, без `wrangler deploy`.
