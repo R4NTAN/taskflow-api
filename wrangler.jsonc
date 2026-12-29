@@ -5,6 +5,12 @@
   "compatibility_date": "2026-12-17",
   // nodejs_compat потрібен для node:crypto (scrypt)
   "compatibility_flags": ["nodejs_compat"],
+  // Один Worker віддає зібраний клієнт і відповідає на /api
+  "assets": {
+    "directory": "../taskflow-demo/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
   "observability": { "enabled": true },
   "d1_databases": [
     {

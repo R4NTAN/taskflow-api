@@ -1,6 +1,7 @@
 import { HttpError, json } from './http.js';
 import { authRoute, currentUser } from './auth.js';
 import { resourceRoute } from './resources.js';
+import { changeStatus } from './status.js';
 
 export default {
   async fetch(request, env) {
@@ -14,6 +15,10 @@ export default {
       }
       if (/^\/api\/(tasks|projects)(?:\/|$)/.test(path)) {
         const user = await currentUser(request, env.DB);
+        const statusRoute = path.match(/^\/api\/tasks\/([0-9a-f-]{36})\/status$/);
+        if (statusRoute) {
+          return await changeStatus(request, env.DB, statusRoute[1], user.id);
+        }
         return await resourceRoute(request, env.DB, path, user.id);
       }
       return json({ error: 'Not found' }, 404);

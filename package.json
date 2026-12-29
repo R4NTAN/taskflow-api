@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev --port 8787",
-    "test": "node --test test/api.test.mjs",
-    "migrate": "wrangler d1 migrations apply DB --local"
+    "local": "wrangler dev --port 8787 --ip 127.0.0.1",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "test": "node --test test/api.test.mjs test/status.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.177.0"
