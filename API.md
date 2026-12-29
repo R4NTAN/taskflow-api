@@ -1,18 +1,18 @@
-# TaskFlow API з Cloudflare D1 (практична робота 2/13)
+# TaskFlow API з авторизацією (практична робота 2/14)
 
-Базова адреса: `http://localhost:8787/api`. Успішна відповідь — `{"data": ...}`, помилка — `{"error": "..."}`.
+Базова адреса: `/api`. Помилка завжди має вигляд `{"error": "..."}`, відповіді не кешуються (`no-store`).
+Маршрути `/tasks` і `/projects` потребують заголовка `Authorization: Bearer <токен>`.
 
-| Метод | Маршрут | Результат |
+| Метод і маршрут | Результат | Помилки |
 | --- | --- | --- |
-| GET | `/health` | стан підключення до D1 |
-| GET | `/statistics` | кількість завдань за статусами |
-| GET | `/projects`, `/tasks` | список; `limit` (1–100), `offset`; для завдань ще `status`, `q` |
-| GET | `/projects/:id`, `/tasks/:id` | один запис або 404 |
-| POST | `/projects`, `/tasks` | 201, новий запис (UUID створює сервер) |
-| PUT | `/projects/:id`, `/tasks/:id` | 200, повна заміна редагованих полів |
-| DELETE | `/projects/:id`, `/tasks/:id` | 204 без тіла |
+| GET `/health` | 200 `{"ok":true}` | |
+| POST `/auth/register` | 201 `token`, `user` | 400, 409 |
+| POST `/auth/login` | 200 `token`, `user` | 400, 401, 429 + `Retry-After` |
+| GET `/auth/me` | 200 `id`, `email` | 401 |
+| POST `/auth/logout` | 200 | 401 |
+| GET `/tasks`, `/projects` | 200, масив власних записів | 401 |
+| POST `/tasks`, `/projects` | 201, новий запис | 400, 401, 404 (чужий проєкт), 415 |
+| GET, PUT, DELETE `/tasks/{id}`, `/projects/{id}` | 200 | 401, 404, 409 (проєкт із завданнями) |
 
-Поля завдання: `title` (1–150), `description` (до 2000), `status` (`todo`, `in_progress`, `done`),
-`priority` (`low`, `medium`, `high`), `projectId` (UUID або `null`), `dueDate` (`РРРР-ММ-ДД` або `null`).
-
-API не має авторизації: до роботи 2/14 запускати лише локально, без `wrangler deploy`.
+Поля завдання: `title` (1–150), `description`, `status`, `priority`, `projectId`, `dueDate`.
+Поле `owner_id` у запиті ігнорується: власника визначає сесія.
