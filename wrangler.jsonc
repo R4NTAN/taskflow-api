@@ -18,7 +18,7 @@
       "database_name": "taskflow-db",
       // Локально достатньо будь-якого UUID. Для хмари замініть значенням з
       // npx wrangler d1 create taskflow-db
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "4f62aabb-d263-4cd5-a5d2-922031befb68"
     }
   ]
 }
